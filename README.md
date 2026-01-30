@@ -230,3 +230,52 @@ bun test                 # Run tests
 bun run test:coverage    # Run tests with coverage
 bun run start            # Start service
 ```
+
+## Testing with RabbitMQ
+
+To test sending a Discord message, publish to the `discord` exchange with routing key `post.send`:
+
+**Simple text message:**
+
+```json
+{
+  "id": "test-123",
+  "channel_id": "YOUR_CHANNEL_ID",
+  "content": "Hello from RabbitMQ!"
+}
+```
+
+**Message with embed:**
+
+```json
+{
+  "id": "test-456",
+  "channel_id": "YOUR_CHANNEL_ID",
+  "embed": {
+    "title": "Test Notification",
+    "description": "This message was sent via RabbitMQ",
+    "color": 5814783
+  }
+}
+```
+
+**Message with button:**
+
+```json
+{
+  "id": "test-789",
+  "channel_id": "YOUR_CHANNEL_ID",
+  "content": "Click the button below",
+  "components": [{
+    "type": 1,
+    "components": [{
+      "type": 2,
+      "style": 1,
+      "label": "Click Me",
+      "custom_id": "test_button"
+    }]
+  }]
+}
+```
+
+Replace `YOUR_CHANNEL_ID` with an actual Discord channel ID (right-click channel in Discord with Developer Mode enabled, then "Copy ID").
