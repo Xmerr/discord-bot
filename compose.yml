@@ -1,0 +1,36 @@
+services:
+  discord-bot:
+    build: .
+    image: xmer/discord-bot:latest
+    container_name: discord-bot
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - DISCORD_TOKEN=${DISCORD_TOKEN}
+      - DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID}
+      - DISCORD_GUILD_ID=${DISCORD_GUILD_ID:-}
+      - REDIS_URL=redis://redis:6379
+      - EXCHANGE_NAME=${EXCHANGE_NAME:-discord}
+      - MESSAGE_STATE_TTL_SECONDS=${MESSAGE_STATE_TTL_SECONDS:-604800}
+      - LOKI_HOST=${LOKI_HOST:-}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    depends_on:
+      - redis
+    networks:
+      - microservices
+
+  redis:
+    image: redis:7-alpine
+    container_name: discord-bot-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - microservices
+
+volumes:
+  redis-data:
+
+networks:
+  microservices:
+    external: true

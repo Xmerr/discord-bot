@@ -1,0 +1,70 @@
+import type { ILogger } from "@xmer/consumer-shared";
+import type { ButtonInteraction } from "discord.js";
+import type {
+	IDiscordClient,
+	IDiscordEventPublisher,
+	IMessageStateManager,
+	InteractionHandlerOptions,
+} from "../../types/index.js";
+
+export class ButtonHandler {
+	private readonly discordClient: IDiscordClient;
+	private readonly stateManager: IMessageStateManager;
+	private readonly publisher: IDiscordEventPublisher;
+	private readonly logger: ILogger;
+
+	constructor(options: InteractionHandlerOptions) {
+		this.discordClient = options.discordClient;
+		this.stateManager = options.stateManager;
+		this.publisher = options.publisher;
+		this.logger = options.logger.child({ component: "ButtonHandler" });
+	}
+
+	register(): void {
+		const client = this.discordClient.getClient();
+
+		client.on("interactionCreate", async (interaction) => {
+			if (!interaction.isButton()) return;
+			await this.handleButton(interaction);
+		});
+
+		this.logger.info("Button handler registered");
+	}
+
+	private async handleButton(interaction: ButtonInteraction): Promise<void> {
+		try {
+			const messageId = interaction.message.id;
+			const correlationId = await this.stateManager.getByMessageId(messageId);
+
+			let context: Record<string, unknown> | undefined;
+			if (correlationId) {
+				const state = await this.stateManager.get(correlationId);
+				context = state?.context;
+			}
+
+			await this.publisher.publishButton({
+				custom_id: interaction.customId,
+				user_id: interaction.user.id,
+				user_name: interaction.user.username,
+				channel_id: interaction.channelId,
+				guild_id: interaction.guildId ?? undefined,
+				message_id: messageId,
+				correlation_id: correlationId ?? undefined,
+				context,
+				interaction_id: interaction.id,
+				interaction_token: interaction.token,
+			});
+
+			this.logger.debug("Button event published", {
+				customId: interaction.customId,
+				userId: interaction.user.id,
+				correlationId,
+			});
+		} catch (error) {
+			this.logger.error("Failed to handle button", {
+				customId: interaction.customId,
+				error: (error as Error).message,
+			});
+		}
+	}
+}
