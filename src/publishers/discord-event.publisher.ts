@@ -4,6 +4,7 @@ import type {
 	CommandEvent,
 	DiscordEventPublisherOptions,
 	IDiscordEventPublisher,
+	ModalEvent,
 	SelectEvent,
 } from "../types/index.js";
 
@@ -23,6 +24,11 @@ export class DiscordEventPublisher
 
 	async publishSelect(event: SelectEvent): Promise<void> {
 		const routingKey = `select.${event.custom_id}`;
+		await this.publish(routingKey, event as unknown as Record<string, unknown>);
+	}
+
+	async publishModal(event: ModalEvent): Promise<void> {
+		const routingKey = `modal.${event.custom_id}`;
 		await this.publish(routingKey, event as unknown as Record<string, unknown>);
 	}
 }

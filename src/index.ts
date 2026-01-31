@@ -6,6 +6,7 @@ import {
 import { DiscordClient } from "./bot/client.js";
 import { ButtonHandler } from "./bot/handlers/button.handler.js";
 import { CommandHandler } from "./bot/handlers/command.handler.js";
+import { ModalHandler } from "./bot/handlers/modal.handler.js";
 import { SelectHandler } from "./bot/handlers/select.handler.js";
 import { Config } from "./config/index.js";
 import { PostDeleteConsumer } from "./consumers/post-delete.consumer.js";
@@ -96,6 +97,14 @@ async function main(): Promise<void> {
 		logger,
 	});
 	selectHandler.register();
+
+	const modalHandler = new ModalHandler({
+		discordClient,
+		stateManager,
+		publisher: discordEventPublisher,
+		logger,
+	});
+	modalHandler.register();
 
 	// Initialize services
 	const postSendService = new PostSendService({

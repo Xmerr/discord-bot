@@ -131,6 +131,20 @@ export interface SelectEvent {
 	readonly interaction_token: string;
 }
 
+export interface ModalEvent {
+	readonly custom_id: string;
+	readonly user_id: string;
+	readonly user_name: string;
+	readonly channel_id: string;
+	readonly guild_id?: string;
+	readonly message_id?: string;
+	readonly correlation_id?: string;
+	readonly inputs: Record<string, string>;
+	readonly context?: Record<string, unknown>;
+	readonly interaction_id: string;
+	readonly interaction_token: string;
+}
+
 // Interfaces
 export interface IDiscordClient {
 	login(): Promise<void>;
@@ -151,6 +165,7 @@ export interface IDiscordEventPublisher {
 	publishCommand(event: CommandEvent): Promise<void>;
 	publishButton(event: ButtonEvent): Promise<void>;
 	publishSelect(event: SelectEvent): Promise<void>;
+	publishModal(event: ModalEvent): Promise<void>;
 }
 
 export interface IPostSendService {
