@@ -39,6 +39,7 @@ Outbound (Discord -> RabbitMQ):
 Slash command ─────▶ CommandHandler ─────▶ command.{name}
 Button click  ─────▶ ButtonHandler  ─────▶ button.{custom_id}
 Select menu   ─────▶ SelectHandler  ─────▶ select.{custom_id}
+Modal submit  ─────▶ ModalHandler   ─────▶ modal.{custom_id}
 
 State (Redis):
 correlation_id ↔ message_id mapping for updates and context retrieval
@@ -66,8 +67,9 @@ correlation_id ↔ message_id mapping for updates and context retrieval
   - `command.handler.ts` - Slash command interactions
   - `button.handler.ts` - Button click interactions
   - `select.handler.ts` - Select menu interactions
+  - `modal.handler.ts` - Modal submit interactions
 
-- **`src/publishers/discord-event.publisher.ts`**: Publishes Discord events to RabbitMQ with routing keys like `command.ping`, `button.approve_btn`, `select.role_select`.
+- **`src/publishers/discord-event.publisher.ts`**: Publishes Discord events to RabbitMQ with routing keys like `command.ping`, `button.approve_btn`, `select.role_select`, `modal.steam_url_modal`.
 
 - **`src/config/index.ts`**: Environment variable parsing with validation.
 
@@ -141,6 +143,29 @@ TTL:     MESSAGE_STATE_TTL_SECONDS (default 7 days)
 ```
 
 The `interaction_token` is valid for 15 minutes and can be used for deferred responses.
+
+### Outbound: `modal.{custom_id}`
+
+```json
+{
+  "custom_id": "steam_url_modal",
+  "user_id": "user-123",
+  "user_name": "testuser",
+  "channel_id": "ch-456",
+  "guild_id": "guild-789",
+  "message_id": "msg-123",
+  "correlation_id": "correlation-123",
+  "inputs": {
+    "steam_url": "https://store.steampowered.com/app/12345"
+  },
+  "context": { "game_title": "Example Game" },
+  "interaction_id": "int-123",
+  "interaction_token": "token-for-15min"
+}
+```
+
+- `inputs`: Key-value pairs of all text input fields from the modal
+- `message_id` and `correlation_id` are present only if the modal was triggered from a tracked message
 
 ## Environment Variables
 

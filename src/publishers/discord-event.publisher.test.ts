@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
 import type { ILogger } from "@xmer/consumer-shared";
 import type { Channel } from "amqplib";
-import type { ButtonEvent, CommandEvent, SelectEvent } from "../types/index.js";
+import type {
+	ButtonEvent,
+	CommandEvent,
+	ModalEvent,
+	SelectEvent,
+} from "../types/index.js";
 import { DiscordEventPublisher } from "./discord-event.publisher.js";
 
 const mockLogger: ILogger = {
@@ -118,6 +123,39 @@ describe("DiscordEventPublisher", () => {
 			expect(channel.publish).toHaveBeenCalledWith(
 				"discord",
 				"select.role_select",
+				expect.any(Buffer),
+				expect.objectContaining({
+					persistent: true,
+					contentType: "application/json",
+				}),
+			);
+		});
+	});
+
+	describe("publishModal", () => {
+		it("should publish modal event with correct routing key", async () => {
+			// Arrange
+			const event: ModalEvent = {
+				custom_id: "steam_url_modal",
+				user_id: "user-123",
+				user_name: "testuser",
+				channel_id: "ch-456",
+				guild_id: "guild-789",
+				message_id: "msg-123",
+				correlation_id: "corr-123",
+				inputs: { steam_url: "https://store.steampowered.com/app/12345" },
+				context: { game_title: "Example Game" },
+				interaction_id: "int-123",
+				interaction_token: "token-123",
+			};
+
+			// Act
+			await publisher.publishModal(event);
+
+			// Assert
+			expect(channel.publish).toHaveBeenCalledWith(
+				"discord",
+				"modal.steam_url_modal",
 				expect.any(Buffer),
 				expect.objectContaining({
 					persistent: true,
