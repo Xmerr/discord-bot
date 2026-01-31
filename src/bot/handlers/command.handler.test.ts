@@ -75,10 +75,11 @@ describe("CommandHandler", () => {
 	});
 
 	describe("handleCommand", () => {
-		it("should publish command event", async () => {
+		it("should defer reply and publish command event", async () => {
 			// Arrange
 			handler.register();
 
+			const mockDeferReply = mock(() => Promise.resolve());
 			const mockInteraction = {
 				isChatInputCommand: () => true,
 				commandName: "ping",
@@ -90,12 +91,14 @@ describe("CommandHandler", () => {
 				options: {
 					data: [{ name: "arg1", value: "value1" }],
 				},
+				deferReply: mockDeferReply,
 			};
 
 			// Act
 			await interactionHandler(mockInteraction);
 
 			// Assert
+			expect(mockDeferReply).toHaveBeenCalled();
 			expect(mockPublisher.publishCommand).toHaveBeenCalledWith({
 				command_name: "ping",
 				user_id: "user-123",
@@ -121,6 +124,7 @@ describe("CommandHandler", () => {
 				id: "int-123",
 				token: "token-123",
 				options: { data: [] },
+				deferReply: mock(() => Promise.resolve()),
 			};
 
 			// Act

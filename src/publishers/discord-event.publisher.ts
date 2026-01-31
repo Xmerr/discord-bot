@@ -13,22 +13,30 @@ export class DiscordEventPublisher
 	implements IDiscordEventPublisher
 {
 	async publishCommand(event: CommandEvent): Promise<void> {
-		const routingKey = `command.${event.command_name}`;
-		await this.publish(routingKey, event as unknown as Record<string, unknown>);
+		await this.publish(
+			"interaction.command",
+			event as unknown as Record<string, unknown>,
+		);
 	}
 
 	async publishButton(event: ButtonEvent): Promise<void> {
-		const routingKey = `button.${event.custom_id}`;
-		await this.publish(routingKey, event as unknown as Record<string, unknown>);
+		await this.publish(
+			"interaction.button",
+			event as unknown as Record<string, unknown>,
+		);
 	}
 
 	async publishSelect(event: SelectEvent): Promise<void> {
-		const routingKey = `select.${event.custom_id}`;
-		await this.publish(routingKey, event as unknown as Record<string, unknown>);
+		await this.publish(
+			"interaction.select",
+			event as unknown as Record<string, unknown>,
+		);
 	}
 
 	async publishModal(event: ModalEvent): Promise<void> {
-		const routingKey = `modal.${event.custom_id}`;
-		await this.publish(routingKey, event as unknown as Record<string, unknown>);
+		await this.publish(
+			"interaction.modal",
+			event as unknown as Record<string, unknown>,
+		);
 	}
 }

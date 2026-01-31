@@ -76,7 +76,7 @@ describe("ButtonHandler", () => {
 	});
 
 	describe("handleButton", () => {
-		it("should publish button event with correlation_id and context", async () => {
+		it("should defer update and publish button event with correlation_id and context", async () => {
 			// Arrange
 			handler.register();
 
@@ -94,6 +94,7 @@ describe("ButtonHandler", () => {
 				state,
 			);
 
+			const mockDeferUpdate = mock(() => Promise.resolve());
 			const mockInteraction = {
 				isButton: () => true,
 				customId: "approve_btn",
@@ -103,12 +104,14 @@ describe("ButtonHandler", () => {
 				message: { id: "msg-123" },
 				id: "int-123",
 				token: "token-123",
+				deferUpdate: mockDeferUpdate,
 			};
 
 			// Act
 			await interactionHandler(mockInteraction);
 
 			// Assert
+			expect(mockDeferUpdate).toHaveBeenCalled();
 			expect(mockPublisher.publishButton).toHaveBeenCalledWith({
 				custom_id: "approve_btn",
 				user_id: "user-123",
@@ -136,6 +139,7 @@ describe("ButtonHandler", () => {
 				message: { id: "msg-123" },
 				id: "int-123",
 				token: "token-123",
+				deferUpdate: mock(() => Promise.resolve()),
 			};
 
 			// Act

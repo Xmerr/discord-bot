@@ -36,10 +36,10 @@ discord.post.update ─────▶ PostUpdateConsumer ─────▶ Dis
 discord.post.delete ─────▶ PostDeleteConsumer ─────▶ Discord message delete
 
 Outbound (Discord -> RabbitMQ):
-Slash command ─────▶ CommandHandler ─────▶ command.{name}
-Button click  ─────▶ ButtonHandler  ─────▶ button.{custom_id}
-Select menu   ─────▶ SelectHandler  ─────▶ select.{custom_id}
-Modal submit  ─────▶ ModalHandler   ─────▶ modal.{custom_id}
+Slash command ─────▶ CommandHandler ─────▶ interaction.command
+Button click  ─────▶ ButtonHandler  ─────▶ interaction.button
+Select menu   ─────▶ SelectHandler  ─────▶ interaction.select
+Modal submit  ─────▶ ModalHandler   ─────▶ interaction.modal
 
 State (Redis):
 correlation_id ↔ message_id mapping for updates and context retrieval
@@ -69,7 +69,7 @@ correlation_id ↔ message_id mapping for updates and context retrieval
   - `select.handler.ts` - Select menu interactions
   - `modal.handler.ts` - Modal submit interactions
 
-- **`src/publishers/discord-event.publisher.ts`**: Publishes Discord events to RabbitMQ with routing keys like `command.ping`, `button.approve_btn`, `select.role_select`, `modal.steam_url_modal`.
+- **`src/publishers/discord-event.publisher.ts`**: Publishes Discord events to RabbitMQ with static routing keys: `interaction.command`, `interaction.button`, `interaction.select`, `interaction.modal`.
 
 - **`src/config/index.ts`**: Environment variable parsing with validation.
 
@@ -125,7 +125,7 @@ TTL:     MESSAGE_STATE_TTL_SECONDS (default 7 days)
 - `channel_id` (required): Discord channel ID
 - `content`/`embed`/`components`: At least one required
 
-### Outbound: `button.{custom_id}`
+### Outbound: `interaction.button`
 
 ```json
 {
@@ -142,9 +142,9 @@ TTL:     MESSAGE_STATE_TTL_SECONDS (default 7 days)
 }
 ```
 
-The `interaction_token` is valid for 15 minutes and can be used for deferred responses.
+The `interaction_token` is valid for 15 minutes and can be used for deferred responses. The interaction is automatically acknowledged via `deferUpdate()` before publishing.
 
-### Outbound: `modal.{custom_id}`
+### Outbound: `interaction.modal`
 
 ```json
 {
@@ -166,6 +166,7 @@ The `interaction_token` is valid for 15 minutes and can be used for deferred res
 
 - `inputs`: Key-value pairs of all text input fields from the modal
 - `message_id` and `correlation_id` are present only if the modal was triggered from a tracked message
+- The interaction is automatically acknowledged via `deferReply({ ephemeral: true })` before publishing
 
 ## Environment Variables
 

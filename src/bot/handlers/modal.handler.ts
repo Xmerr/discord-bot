@@ -35,6 +35,8 @@ export class ModalHandler {
 		interaction: ModalSubmitInteraction,
 	): Promise<void> {
 		try {
+			await interaction.deferReply({ flags: 64 });
+
 			const messageId = interaction.message?.id;
 			let correlationId: string | undefined;
 			let context: Record<string, unknown> | undefined;

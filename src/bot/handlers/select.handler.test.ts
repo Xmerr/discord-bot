@@ -76,7 +76,7 @@ describe("SelectHandler", () => {
 	});
 
 	describe("handleSelect", () => {
-		it("should publish select event with correlation_id and context", async () => {
+		it("should defer update and publish select event with correlation_id and context", async () => {
 			// Arrange
 			handler.register();
 
@@ -94,6 +94,7 @@ describe("SelectHandler", () => {
 				state,
 			);
 
+			const mockDeferUpdate = mock(() => Promise.resolve());
 			const mockInteraction = {
 				isStringSelectMenu: () => true,
 				customId: "role_select",
@@ -104,12 +105,14 @@ describe("SelectHandler", () => {
 				message: { id: "msg-123" },
 				id: "int-123",
 				token: "token-123",
+				deferUpdate: mockDeferUpdate,
 			};
 
 			// Act
 			await interactionHandler(mockInteraction);
 
 			// Assert
+			expect(mockDeferUpdate).toHaveBeenCalled();
 			expect(mockPublisher.publishSelect).toHaveBeenCalledWith({
 				custom_id: "role_select",
 				values: ["admin", "moderator"],
@@ -139,6 +142,7 @@ describe("SelectHandler", () => {
 				message: { id: "msg-123" },
 				id: "int-123",
 				token: "token-123",
+				deferUpdate: mock(() => Promise.resolve()),
 			};
 
 			// Act
