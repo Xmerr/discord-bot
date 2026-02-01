@@ -38,7 +38,7 @@ describe("DiscordEventPublisher", () => {
 	});
 
 	describe("publishCommand", () => {
-		it("should publish command event with correct routing key", async () => {
+		it("should publish command event with static routing key", async () => {
 			// Arrange
 			const event: CommandEvent = {
 				command_name: "ping",
@@ -57,7 +57,7 @@ describe("DiscordEventPublisher", () => {
 			// Assert
 			expect(channel.publish).toHaveBeenCalledWith(
 				"discord",
-				"command.ping",
+				"interaction.command",
 				expect.any(Buffer),
 				expect.objectContaining({
 					persistent: true,
@@ -68,7 +68,7 @@ describe("DiscordEventPublisher", () => {
 	});
 
 	describe("publishButton", () => {
-		it("should publish button event with correct routing key", async () => {
+		it("should publish button event with static routing key", async () => {
 			// Arrange
 			const event: ButtonEvent = {
 				custom_id: "approve_btn",
@@ -89,7 +89,7 @@ describe("DiscordEventPublisher", () => {
 			// Assert
 			expect(channel.publish).toHaveBeenCalledWith(
 				"discord",
-				"button.approve_btn",
+				"interaction.button",
 				expect.any(Buffer),
 				expect.objectContaining({
 					persistent: true,
@@ -100,7 +100,7 @@ describe("DiscordEventPublisher", () => {
 	});
 
 	describe("publishSelect", () => {
-		it("should publish select event with correct routing key", async () => {
+		it("should publish select event with static routing key", async () => {
 			// Arrange
 			const event: SelectEvent = {
 				custom_id: "role_select",
@@ -122,7 +122,7 @@ describe("DiscordEventPublisher", () => {
 			// Assert
 			expect(channel.publish).toHaveBeenCalledWith(
 				"discord",
-				"select.role_select",
+				"interaction.select",
 				expect.any(Buffer),
 				expect.objectContaining({
 					persistent: true,
@@ -133,7 +133,7 @@ describe("DiscordEventPublisher", () => {
 	});
 
 	describe("publishModal", () => {
-		it("should publish modal event with correct routing key", async () => {
+		it("should publish modal event with static routing key", async () => {
 			// Arrange
 			const event: ModalEvent = {
 				custom_id: "steam_url_modal",
@@ -155,7 +155,7 @@ describe("DiscordEventPublisher", () => {
 			// Assert
 			expect(channel.publish).toHaveBeenCalledWith(
 				"discord",
-				"modal.steam_url_modal",
+				"interaction.modal",
 				expect.any(Buffer),
 				expect.objectContaining({
 					persistent: true,

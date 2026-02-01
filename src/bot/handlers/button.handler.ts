@@ -33,6 +33,8 @@ export class ButtonHandler {
 
 	private async handleButton(interaction: ButtonInteraction): Promise<void> {
 		try {
+			await interaction.deferUpdate();
+
 			const messageId = interaction.message.id;
 			const correlationId = await this.stateManager.getByMessageId(messageId);
 

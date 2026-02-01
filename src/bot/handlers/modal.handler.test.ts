@@ -77,7 +77,7 @@ describe("ModalHandler", () => {
 	});
 
 	describe("handleModal", () => {
-		it("should publish modal event with correlation_id and context", async () => {
+		it("should defer reply ephemeral and publish modal event with correlation_id and context", async () => {
 			// Arrange
 			handler.register();
 
@@ -95,6 +95,7 @@ describe("ModalHandler", () => {
 				state,
 			);
 
+			const mockDeferReply = mock(() => Promise.resolve());
 			const mockInteraction = {
 				isModalSubmit: () => true,
 				customId: "steam_url_modal",
@@ -114,12 +115,14 @@ describe("ModalHandler", () => {
 						],
 					},
 				],
+				deferReply: mockDeferReply,
 			};
 
 			// Act
 			await interactionHandler(mockInteraction);
 
 			// Assert
+			expect(mockDeferReply).toHaveBeenCalledWith({ flags: 64 });
 			expect(mockPublisher.publishModal).toHaveBeenCalledWith({
 				custom_id: "steam_url_modal",
 				user_id: "user-123",
@@ -153,6 +156,7 @@ describe("ModalHandler", () => {
 						components: [{ customId: "feedback", value: "Great service!" }],
 					},
 				],
+				deferReply: mock(() => Promise.resolve()),
 			};
 
 			// Act
@@ -186,6 +190,7 @@ describe("ModalHandler", () => {
 						components: [{ customId: "input_field", value: "some value" }],
 					},
 				],
+				deferReply: mock(() => Promise.resolve()),
 			};
 
 			// Act
@@ -226,6 +231,7 @@ describe("ModalHandler", () => {
 						components: [{ customId: "field3", value: "value3" }],
 					},
 				],
+				deferReply: mock(() => Promise.resolve()),
 			};
 
 			// Act
@@ -273,6 +279,7 @@ describe("ModalHandler", () => {
 				id: "int-123",
 				token: "token-123",
 				components: [],
+				deferReply: mock(() => Promise.resolve()),
 			};
 
 			// Act
@@ -307,6 +314,7 @@ describe("ModalHandler", () => {
 						],
 					},
 				],
+				deferReply: mock(() => Promise.resolve()),
 			};
 
 			// Act
@@ -338,6 +346,7 @@ describe("ModalHandler", () => {
 				id: "int-123",
 				token: "token-123",
 				components: [],
+				deferReply: mock(() => Promise.resolve()),
 			};
 
 			// Act

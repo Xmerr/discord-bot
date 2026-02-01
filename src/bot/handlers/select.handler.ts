@@ -35,6 +35,8 @@ export class SelectHandler {
 		interaction: StringSelectMenuInteraction,
 	): Promise<void> {
 		try {
+			await interaction.deferUpdate();
+
 			const messageId = interaction.message.id;
 			const correlationId = await this.stateManager.getByMessageId(messageId);
 

@@ -32,6 +32,8 @@ export class CommandHandler {
 		interaction: ChatInputCommandInteraction,
 	): Promise<void> {
 		try {
+			await interaction.deferReply();
+
 			const options: Record<string, unknown> = {};
 			for (const option of interaction.options.data) {
 				options[option.name] = option.value;
